@@ -1,0 +1,25 @@
+export type FieldErrors = Record<string, string[]>;
+
+export type AuthState =
+  | {
+      error?: string;
+      message?: string;
+      fieldErrors?: FieldErrors;
+    }
+  | undefined;
+
+export interface LogoProps {
+  showText?: boolean;
+  className?: string;
+}
+
+export interface AuthHeaderProps {
+  title: string;
+  description?: React.ReactNode;
+  icon?: React.ReactNode;
+}
+
+export interface CheckEmailProps {
+  email: string;
+  onUseDifferentEmail: () => void;
+}
