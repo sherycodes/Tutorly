@@ -1,12 +1,12 @@
 'use client';
 
 import { AuthHeader } from '@/components/auth/auth-header';
+import { CheckEmail } from '@/components/auth/check-email';
+import { SignUpForm } from '@/components/forms/sign-up';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useState } from 'react';
-import { SignUpForm } from '../forms/sign-up';
-import { CheckEmail } from './check-email';
 
-export function SignUpView() {
+export function SignUpClient() {
   const [sentTo, setSentTo] = useState<string>();
 
   if (sentTo) {

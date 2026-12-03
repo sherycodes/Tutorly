@@ -2,8 +2,16 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { AuthState } from '@/lib/types';
-import { signUpSchema, type SignUpInput } from '@/lib/validations';
+import { getSafeRedirect } from '@/lib/utils';
+import {
+  SignInInput,
+  signInSchema,
+  signUpSchema,
+  type SignUpInput,
+} from '@/lib/validations';
+import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import z from 'zod';
 
 export const signUp = async (values: SignUpInput): Promise<AuthState> => {
@@ -37,6 +45,43 @@ export const signUp = async (values: SignUpInput): Promise<AuthState> => {
   return {
     message: 'Check your email to confirm your account.',
   };
+};
+
+export const signIn = async (
+  values: SignInInput,
+  next?: string | null,
+): Promise<AuthState> => {
+  const parsed = signInSchema.safeParse(values);
+
+  if (!parsed.success) {
+    const fieldErrors = z.flattenError(parsed.error).fieldErrors;
+    return { fieldErrors };
+  }
+
+  const supabase = await createClient();
+
+  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+
+  if (error) {
+    if (error.code === 'email_not_confirmed') {
+      return {
+        error: 'Please confirm your email first.',
+        code: error.code,
+      };
+    }
+
+    if (error.code === 'invalid_credentials') {
+      return {
+        error: 'Incorrect email or password.',
+        code: error.code,
+      };
+    }
+
+    return { error: 'Something went wrong. Please try again.' };
+  }
+
+  revalidatePath('/', 'layout');
+  redirect(getSafeRedirect(next));
 };
 
 export const resendConfirmation = async (email: string): Promise<AuthState> => {

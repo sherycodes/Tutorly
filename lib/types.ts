@@ -3,6 +3,7 @@ export type FieldErrors = Record<string, string[]>;
 export type AuthState =
   | {
       error?: string;
+      code?: string;
       message?: string;
       fieldErrors?: FieldErrors;
     }
