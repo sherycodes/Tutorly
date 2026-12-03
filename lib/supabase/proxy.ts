@@ -6,8 +6,9 @@ const PROTECTED_ROUTES = [
   '/companions',
   '/sessions',
   '/settings',
+  '/reset-password',
 ];
-const AUTH_ROUTES = ['/sign-in', '/sign-up'];
+const AUTH_ROUTES = ['/sign-in', '/sign-up', '/forgot-password'];
 
 function redirectWithCookies(url: URL, supabaseResponse: NextResponse) {
   const response = NextResponse.redirect(url);

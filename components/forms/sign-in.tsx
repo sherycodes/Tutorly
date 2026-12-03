@@ -83,6 +83,15 @@ export function SignInForm({
         autoComplete='new-password'
       />
 
+      <div className='flex justify-end'>
+        <Link
+          href='/forgot-password'
+          className='text-sm text-muted-foreground underline-offset-4 hover:underline'
+        >
+          Forgot password?
+        </Link>
+      </div>
+
       {unconfirmedEmail && (
         <div className='space-y-3 rounded-lg border bg-muted/50 p-3 text-sm'>
           <p>

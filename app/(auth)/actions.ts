@@ -4,6 +4,10 @@ import { createClient } from '@/lib/supabase/server';
 import { AuthState } from '@/lib/types';
 import { getSafeRedirect } from '@/lib/utils';
 import {
+  ForgotPasswordInput,
+  forgotPasswordSchema,
+  ResetPasswordInput,
+  resetPasswordSchema,
   SignInInput,
   signInSchema,
   signUpSchema,
@@ -89,6 +93,60 @@ export const signOut = async () => {
   await supabase.auth.signOut();
   revalidatePath('/', 'layout');
   redirect('/sign-in');
+};
+
+export const requestPasswordReset = async (
+  values: ForgotPasswordInput,
+): Promise<AuthState> => {
+  const parsed = forgotPasswordSchema.safeParse(values);
+  if (!parsed.success) {
+    const fieldErrors = z.flattenError(parsed.error).fieldErrors;
+    return { fieldErrors };
+  }
+
+  const origin = (await headers()).get('origin');
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    parsed.data.email,
+    {
+      redirectTo: `${origin}/auth/callback?next=/reset-password`,
+    },
+  );
+
+  if (error) {
+    return { error: 'Could not send the email. Please try again in a minute.' };
+  }
+
+  return { message: 'Reset link sent.' };
+};
+
+export const updatedPassword = async (
+  values: ResetPasswordInput,
+): Promise<AuthState> => {
+  const parsed = resetPasswordSchema.safeParse(values);
+
+  if (!parsed.success) {
+    const fieldErrors = z.flattenError(parsed.error).fieldErrors;
+    return { fieldErrors };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({
+    password: parsed.data.password,
+  });
+
+  if (error) {
+    if (error.code === 'same_password') {
+      return {
+        error: 'Your new password must be different from your old one.',
+      };
+    }
+
+    return { error: 'Could not update your password. Please try again.' };
+  }
+
+  revalidatePath('/', 'layout');
+  redirect('/dashboard');
 };
 
 export const resendConfirmation = async (email: string): Promise<AuthState> => {
