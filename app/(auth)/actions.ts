@@ -84,6 +84,13 @@ export const signIn = async (
   redirect(getSafeRedirect(next));
 };
 
+export const signOut = async () => {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  revalidatePath('/', 'layout');
+  redirect('/sign-in');
+};
+
 export const resendConfirmation = async (email: string): Promise<AuthState> => {
   const parsed = z.email().safeParse(email);
 
