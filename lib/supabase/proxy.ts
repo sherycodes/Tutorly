@@ -1,6 +1,22 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
+const PROTECTED_ROUTES = [
+  '/dashboard',
+  '/companions',
+  '/sessions',
+  '/settings',
+];
+const AUTH_ROUTES = ['/sign-in', '/sign-up'];
+
+function redirectWithCookies(url: URL, supabaseResponse: NextResponse) {
+  const response = NextResponse.redirect(url);
+  supabaseResponse.cookies
+    .getAll()
+    .forEach((cookie) => response.cookies.set(cookie));
+  return response;
+}
+
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
@@ -32,7 +48,28 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  const isSignedIn = Boolean(data?.claims);
+  const { pathname } = request.nextUrl;
+
+  const isProtected = PROTECTED_ROUTES.some((route) =>
+    pathname.startsWith(route),
+  );
+  const isAuthPage = AUTH_ROUTES.some((route) => pathname.startsWith(route));
+
+  if (!isSignedIn && isProtected) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/sign-in';
+    url.searchParams.set('next', pathname);
+    return redirectWithCookies(url, supabaseResponse);
+  }
+
+  if (isSignedIn && isAuthPage) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/dashboard';
+    return redirectWithCookies(url, supabaseResponse);
+  }
 
   return supabaseResponse;
 }
