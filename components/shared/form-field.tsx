@@ -7,7 +7,7 @@ import {
   type FieldValues,
 } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 
 type FormFieldProps<T extends FieldValues> = {
   control: Control<T>;
@@ -31,8 +31,8 @@ export function FormField<T extends FieldValues>({
       control={control}
       name={name}
       render={({ field, fieldState }) => (
-        <div className='space-y-2'>
-          <Label htmlFor={name}>{label}</Label>
+        <Field data-invalid={fieldState.invalid}>
+          <FieldLabel htmlFor={name}>{label}</FieldLabel>
           <Input
             {...field}
             id={name}
@@ -41,12 +41,8 @@ export function FormField<T extends FieldValues>({
             autoComplete={autoComplete}
             aria-invalid={fieldState.invalid}
           />
-          {fieldState.error && (
-            <p className='text-sm text-destructive'>
-              {fieldState.error.message}
-            </p>
-          )}
-        </div>
+          {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+        </Field>
       )}
     />
   );

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SUBJECTS, TEACHING_STYLES, VOICES } from './constants';
 
 export const signUpSchema = z.object({
   fullName: z.string().trim().min(2, 'Please enter your name'),
@@ -25,7 +26,29 @@ export const resetPasswordSchema = z
     path: ['confirmPassword'],
   });
 
+export const companionSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Name must be at least 2 characters')
+    .max(50, 'Name must be at most 50 characters'),
+  topic: z
+    .string()
+    .trim()
+    .min(2, 'Topic must be at least 2 characters')
+    .max(200, 'Topic must be at most 200 characters'),
+  subject: z.enum(SUBJECTS, 'Please choose a subject'),
+  voice: z.enum(VOICES, 'Please choose a voice'),
+  style: z.enum(TEACHING_STYLES, 'Please choose a teaching style'),
+  durationMinutes: z
+    .int()
+    .min(5, 'Sessions must be at least 5 minutes')
+    .max(60, 'Sessions can be at most 60 minutes'),
+  isPublic: z.boolean(),
+});
+
 export type SignUpInput = z.infer<typeof signUpSchema>;
 export type SignInInput = z.infer<typeof signInSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+export type CompanionInput = z.infer<typeof companionSchema>;
