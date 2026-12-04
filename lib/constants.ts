@@ -3,3 +3,40 @@ export const NAV_LINKS = [
   { href: '/companions', label: 'Companions' },
   { href: '/sessions', label: 'Sessions' },
 ];
+
+export const SUBJECTS = [
+  'maths',
+  'science',
+  'language',
+  'history',
+  'coding',
+  'economics',
+] as const;
+export const VOICES = ['male', 'female'] as const;
+export const TEACHING_STYLES = ['formal', 'casual'] as const;
+export const DURATIONS = [5, 10, 15, 20, 30, 45, 60] as const;
+
+export const PLAN_LIMITS = {
+  free: { companions: 3, voiceMinutes: 15 },
+  pro: { companions: Infinity, voiceMinutes: 300 },
+} as const;
+
+export const SUBJECT_OPTIONS = SUBJECTS.map((value) => ({
+  value,
+  label: value.charAt(0).toUpperCase() + value.slice(1),
+}));
+
+export const TEACHING_STYLE_OPTIONS = TEACHING_STYLES.map((value) => ({
+  value,
+  label: value.charAt(0).toUpperCase() + value.slice(1),
+}));
+
+export const VOICE_OPTIONS = VOICES.map((value) => ({
+  value,
+  label: value.charAt(0).toUpperCase() + value.slice(1),
+}));
+
+export const DURATION_OPTIONS = DURATIONS.map((value) => ({
+  value,
+  label: `${value} minutes`,
+}));

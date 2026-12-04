@@ -1,6 +1,6 @@
 export type FieldErrors = Record<string, string[]>;
 
-export type AuthState =
+export type ActionState =
   | {
       error?: string;
       code?: string;

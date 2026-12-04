@@ -1,7 +1,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
-import { AuthState } from '@/lib/types';
+import type { ActionState } from '@/lib/types';
 import { getSafeRedirect } from '@/lib/utils';
 import {
   ForgotPasswordInput,
@@ -18,7 +18,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import z from 'zod';
 
-export const signUp = async (values: SignUpInput): Promise<AuthState> => {
+export const signUp = async (values: SignUpInput): Promise<ActionState> => {
   const parsed = signUpSchema.safeParse(values);
 
   if (!parsed.success) {
@@ -54,7 +54,7 @@ export const signUp = async (values: SignUpInput): Promise<AuthState> => {
 export const signIn = async (
   values: SignInInput,
   next?: string | null,
-): Promise<AuthState> => {
+): Promise<ActionState> => {
   const parsed = signInSchema.safeParse(values);
 
   if (!parsed.success) {
@@ -97,7 +97,7 @@ export const signOut = async () => {
 
 export const requestPasswordReset = async (
   values: ForgotPasswordInput,
-): Promise<AuthState> => {
+): Promise<ActionState> => {
   const parsed = forgotPasswordSchema.safeParse(values);
   if (!parsed.success) {
     const fieldErrors = z.flattenError(parsed.error).fieldErrors;
@@ -122,7 +122,7 @@ export const requestPasswordReset = async (
 
 export const updatedPassword = async (
   values: ResetPasswordInput,
-): Promise<AuthState> => {
+): Promise<ActionState> => {
   const parsed = resetPasswordSchema.safeParse(values);
 
   if (!parsed.success) {
@@ -149,7 +149,9 @@ export const updatedPassword = async (
   redirect('/dashboard');
 };
 
-export const resendConfirmation = async (email: string): Promise<AuthState> => {
+export const resendConfirmation = async (
+  email: string,
+): Promise<ActionState> => {
   const parsed = z.email().safeParse(email);
 
   if (!parsed.success) {
